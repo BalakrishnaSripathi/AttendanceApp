@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "MCPAttendance",
+    "name": "MCP Attendance",
     "slug": "MCPAttendance",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,7 +8,10 @@
     "scheme": "mcpattendance",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "MCP Attendance uses Face ID / Touch ID to confirm it is you when marking attendance."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -31,6 +34,19 @@
           "backgroundColor": "#208AEF",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
+        }
+      ],
+      "expo-secure-store",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "MCP Attendance uses the front camera to verify your face for attendance."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "MCP Attendance uses your location to confirm you are at the class before marking attendance."
         }
       ]
     ],

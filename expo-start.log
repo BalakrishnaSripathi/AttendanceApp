@@ -1,0 +1,132 @@
+Starting project at C:\Users\balak\OneDrive\Documents\mcpattendance\MCPAttendance
+Using src/app as the root directory for Expo Router.
+React Compiler enabled
+Starting Metro Bundler
+
+Waiting on http://localhost:8081
+
+Logs for your project will appear below.
+Android Bundled 1691ms node_modules\expo-router\entry.js (1864 modules)
+Android Bundled 82ms node_modules\expo-router\entry.js (1 module)
+ WARN  ImageBackground is deprecated and will be removed in a future release. Use a View with an absolutely positioned Image instead. See https://reactnative.dev/docs/imagebackground
+Android Bundled 184ms node_modules\expo-router\entry.js (1 module)
+ WARN  ImageBackground is deprecated and will be removed in a future release. Use a View with an absolutely positioned Image instead. See https://reactnative.dev/docs/imagebackground
+λ Bundled 23825ms node_modules\@expo\router-server\node\render.js (1060 modules)
+Web Bundled 5404ms node_modules\expo-router\entry.js (856 modules)
+λ Bundled 278ms src\app\(staff)\(tabs)\home.tsx (1 module)
+
+Metro error: This operation was aborted
+
+Code: http.js
+[0m [90m 103 |[39m         [36mif[39m ([33m![39mres[33m.[39mwritableEnded) {
+ [90m 104 |[39m             [36mif[39m ([33m![39mcontroller[33m.[39msignal[33m.[39maborted) {
+[31m[1m>[22m[39m[90m 105 |[39m                 controller[33m.[39mabort()[33m;[39m
+ [90m     |[39m                            [31m[1m^[22m[39m
+ [90m 106 |[39m             }
+ [90m 107 |[39m             [36mif[39m ([33m![39mreq[33m.[39mdestroyed) {
+ [90m 108 |[39m                 req[33m.[39mdestroy()[33m;[39m[0m
+Call Stack
+  new DOMException (node:internal\per_context\domexception)
+  AbortController.abort (node:internal\abort_controller)
+  ServerResponse.<anonymous> (node_modules\expo-server\build\cjs\vendor\http.js:105:28)
+  Object.onceWrapper (node:events)
+  ServerResponse.emit (node:events)
+  emitCloseNT (node:_http_server)
+  Socket.onServerResponseClose (node:_http_server)
+  Socket.emit (node:events)
+  TCP.<anonymous> (node:net)
+  TCP.callbackTrampoline (node:internal\async_hooks)
+λ Bundled 1675ms node_modules\@expo\router-server\node\render.js (1 module)
+Web Bundled 415ms node_modules\expo-router\entry.js (1 module)
+λ Bundled 2623ms node_modules\@expo\router-server\node\render.js (1 module)
+Web Bundled 2229ms node_modules\expo-router\entry.js (1 module)
+λ Bundled 2289ms node_modules\@expo\router-server\node\render.js (1 module)
+Web Bundled 1773ms node_modules\expo-router\entry.js (1 module)
+λ Bundled 3996ms src\app\(auth)\login.tsx (1 module)
+Web Bundled 138ms node_modules\expo-router\entry.js (1 module)
+λ Bundled 1446ms node_modules\@expo\router-server\node\render.js (1 module)
+Web Bundled 268ms node_modules\expo-router\entry.js (1 module)
+Web  INFO  %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+Web  LOG  Running application "main" with appParams: {"hydrate": true, "rootTag": "#root"}
+Web Bundled 89ms src\app\_layout.tsx (1 module)
+Web Bundled 171ms src\app\(auth)\_layout.tsx (1 module)
+Web Bundled 106ms src\app\(auth)\login.tsx (1 module)
+λ Bundled 1203ms node_modules\@expo\router-server\node\render.js (1 module)
+Web Bundled 1980ms node_modules\expo-router\entry.js (1 module)
+Web Bundled 245ms src\app\(auth)\otp.tsx (1 module)
+λ Bundled 2813ms node_modules\@expo\router-server\node\render.js (1 module)
+Web Bundled 326ms node_modules\expo-router\entry.js (1 module)
+Web Bundled 217ms src\app\(student)\_layout.tsx (1 module)
+Web Bundled 135ms src\app\(student)\(tabs)\_layout.tsx (1 module)
+λ Bundled 3191ms node_modules\@expo\router-server\node\render.js (1 module)
+Web Bundled 515ms node_modules\expo-router\entry.js (1 module)
+Web Bundled 141ms src\app\(student)\(tabs)\home.tsx (1 module)
+λ Bundled 2399ms node_modules\@expo\router-server\node\render.js (1 module)
+Web Bundled 1102ms node_modules\expo-router\entry.js (1 module)
+λ Bundled 1698ms node_modules\@expo\router-server\node\render.js (1 module)
+Web Bundled 1697ms node_modules\expo-router\entry.js (1 module)
+Web  WARN  Animated: `useNativeDriver` is not supported because the native animated module is missing. Falling back to JS-based animation. To resolve this, add `RCTAnimation` module to this app, or remove `useNativeDriver`. Make sure to run `bundle exec pod install` first. Read more about autolinking: https://github.com/react-native-community/cli/blob/master/docs/autolinking.md
+λ Bundled 527ms node_modules\@expo\router-server\node\render.js (1 module)
+Web Bundled 83ms node_modules\expo-router\entry.js (1 module)
+λ Bundled 515ms node_modules\@expo\router-server\node\render.js (1 module)
+Web Bundled 86ms node_modules\expo-router\entry.js (1 module)
+λ Bundled 520ms node_modules\@expo\router-server\node\render.js (1 module)
+Web Bundled 191ms node_modules\expo-router\entry.js (1 module)
+λ Bundled 535ms node_modules\@expo\router-server\node\render.js (1 module)
+Web Bundled 88ms node_modules\expo-router\entry.js (1 module)
+λ Bundled 878ms node_modules\@expo\router-server\node\render.js (1 module)
+Web Bundled 195ms node_modules\expo-router\entry.js (1 module)
+Web Bundled 4909ms src\app\(staff)\_layout.tsx (835 modules)
+Web Bundled 4991ms src\app\(staff)\(tabs)\_layout.tsx (827 modules)
+λ Bundled 676ms node_modules\@expo\router-server\node\render.js (1 module)
+Web Bundled 990ms node_modules\expo-router\entry.js (1 module)
+λ Bundled 563ms node_modules\@expo\router-server\node\render.js (1 module)
+Web Bundled 2520ms node_modules\expo-router\entry.js (1 module)
+Web Bundled 9889ms src\app\(staff)\(tabs)\home.tsx (886 modules)
+λ Bundled 989ms node_modules\@expo\router-server\node\render.js (1 module)
+Web Bundled 233ms node_modules\expo-router\entry.js (1 module)
+Web Bundled 3299ms src\app\(staff)\(tabs)\classes.tsx (880 modules)
+λ Bundled 496ms node_modules\@expo\router-server\node\render.js (1 module)
+Web Bundled 83ms node_modules\expo-router\entry.js (1 module)
+λ Bundled 510ms node_modules\@expo\router-server\node\render.js (1 module)
+Web Bundled 99ms node_modules\expo-router\entry.js (1 module)
+λ Bundled 1064ms node_modules\@expo\router-server\node\render.js (1 module)
+Web Bundled 239ms node_modules\expo-router\entry.js (1 module)
+Web Bundled 6476ms src\app\(staff)\(tabs)\account.tsx (884 modules)
+λ Bundled 1103ms node_modules\@expo\router-server\node\render.js (1 module)
+Web Bundled 117ms node_modules\expo-router\entry.js (1 module)
+λ Bundled 948ms node_modules\@expo\router-server\node\render.js (1 module)
+Web Bundled 244ms node_modules\expo-router\entry.js (1 module)
+λ Bundled 530ms node_modules\@expo\router-server\node\render.js (1 module)
+Web Bundled 101ms node_modules\expo-router\entry.js (1 module)
+λ Bundled 672ms node_modules\@expo\router-server\node\render.js (1 module)
+Web Bundled 83ms node_modules\expo-router\entry.js (1 module)
+λ Bundled 661ms node_modules\@expo\router-server\node\render.js (1 module)
+Web Bundled 85ms node_modules\expo-router\entry.js (1 module)
+C:\Users\balak\OneDrive\Documents\mcpattendance\MCPAttendance\node_modules\@expo\cli\build\src\utils\errors.js:154
+    throw error;
+    ^
+
+Error: EMFILE: too many open files, open 'C:\Users\balak\OneDrive\Documents\mcpattendance\MCPAttendance\node_modules\@expo\metro\metro\lib\formatBundlingError.js'
+    at Object.readFileSync (node:fs:440:20)
+    at defaultLoadImpl (node:internal/modules/cjs/loader:1122:17)
+    at loadSource (node:internal/modules/cjs/loader:1808:20)
+    at Object..js (node:internal/modules/cjs/loader:1906:44)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Module.require (node:internal/modules/cjs/loader:1527:12)
+    at require (node:internal/modules/helpers:147:16)
+    at _formatBundlingError (C:\Users\balak\OneDrive\Documents\mcpattendance\MCPAttendance\node_modules\@expo\cli\build\src\start\server\metro\instantiateMetro.js:85:57)
+    at hmrServer._prepareMessage (C:\Users\balak\OneDrive\Documents\mcpattendance\MCPAttendance\node_modules\@expo\cli\build\src\start\server\metro\instantiateMetro.js:544:44)
+    at async HmrServer._handleFileChange (C:\Users\balak\OneDrive\Documents\mcpattendance\MCPAttendance\node_modules\metro\src\HmrServer.js:273:21)
+    at async C:\Users\balak\OneDrive\Documents\mcpattendance\MCPAttendance\node_modules\metro\src\HmrServer.js:166:11
+    at async execute (C:\Users\balak\OneDrive\Documents\mcpattendance\MCPAttendance\node_modules\metro\src\lib\debounceAsyncQueue.js:16:17)
+    at async Timeout._onTimeout (C:\Users\balak\OneDrive\Documents\mcpattendance\MCPAttendance\node_modules\metro\src\lib\debounceAsyncQueue.js:34:11) {
+  errno: -4066,
+  code: 'EMFILE',
+  syscall: 'open',
+  path: 'C:\\Users\\balak\\OneDrive\\Documents\\mcpattendance\\MCPAttendance\\node_modules\\@expo\\metro\\metro\\lib\\formatBundlingError.js'
+}
+
+Node.js v22.23.4
