@@ -11,6 +11,7 @@ import { GradientHeader } from '@/shared/components/GradientHeader';
 import { useAsync } from '@/shared/hooks/useAsync';
 import { daysAgoIso, isoDate, prettyDate, todayIso } from '@/shared/utils/dates';
 import type { StaffSchedule } from '@/shared/types';
+import { useGoHome } from '@/shared/navigation/useGoHome';
 
 type DayChoice = 'yesterday' | 'today' | 'tomorrow';
 
@@ -25,6 +26,7 @@ function chooseDate(choice: DayChoice): string {
 }
 
 export default function StaffDashboard() {
+  const goBackHome = useGoHome();
   const [day, setDay] = useState<DayChoice>('today');
   const date = chooseDate(day);
   const state = useAsync<StaffSchedule[]>(() => getStaffSchedules(date));
@@ -38,7 +40,7 @@ export default function StaffDashboard() {
 
   return (
     <View className="flex-1 bg-canvas">
-      <GradientHeader title="My Classes" subtitle={prettyDate(date)} onBack={() => router.navigate('/(staff)/(tabs)/home' as never)} />
+      <GradientHeader title="My Classes" subtitle={prettyDate(date)} onBack={goBackHome} />
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
       <View className="flex-row gap-2">
         {(['yesterday', 'today', 'tomorrow'] as DayChoice[]).map((option) => {

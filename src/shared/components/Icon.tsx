@@ -23,6 +23,7 @@ const icons = {
   face: { ios: 'faceid', android: 'face', web: 'face' },
   faceScan: { ios: 'person.crop.square.badge.camera', android: 'center_focus_strong', web: 'center_focus_strong' },
   attendance: { ios: 'doc.text.fill', android: 'description', web: 'description' },
+  switchRole: { ios: 'arrow.left.arrow.right', android: 'swap_horiz', web: 'swap_horiz' },
   power: { ios: 'power', android: 'power_settings_new', web: 'power_settings_new' },
   menu: { ios: 'line.3.horizontal', android: 'menu', web: 'menu' },
   back: { ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' },

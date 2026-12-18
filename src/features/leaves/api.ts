@@ -1,3 +1,4 @@
+import { selfConfig, type SelfKind } from '@/features/self/selfKind';
 import { request } from '@/shared/services/api';
 import type { LeaveType, LeaveView } from '@/shared/types';
 
@@ -8,18 +9,18 @@ export type ApplyLeaveInput = {
   reason: string;
 };
 
-export async function getMyLeaves(): Promise<LeaveView[]> {
-  return request<LeaveView[]>('/api/face-attendance/student/leaves');
+export async function getMyLeaves(kind: SelfKind = 'student'): Promise<LeaveView[]> {
+  return request<LeaveView[]>(`${selfConfig[kind].api}/leaves`);
 }
 
-export async function applyLeave(input: ApplyLeaveInput): Promise<LeaveView> {
-  return request<LeaveView>('/api/face-attendance/student/leaves', {
+export async function applyLeave(input: ApplyLeaveInput, kind: SelfKind = 'student'): Promise<LeaveView> {
+  return request<LeaveView>(`${selfConfig[kind].api}/leaves`, {
     body: input,
   });
 }
 
-export async function cancelLeave(id: number): Promise<{ message: string }> {
-  return request<{ message: string }>(`/api/face-attendance/student/leaves/${id}`, {
+export async function cancelLeave(id: number, kind: SelfKind = 'student'): Promise<{ message: string }> {
+  return request<{ message: string }>(`${selfConfig[kind].api}/leaves/${id}`, {
     method: 'DELETE',
   });
 }

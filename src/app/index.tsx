@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
+import { homeRouteFor } from '@/shared/auth/AuthGate';
 import { useAuth } from '@/shared/auth/AuthProvider';
 
 export default function Index() {
@@ -11,10 +12,8 @@ export default function Index() {
     if (loading) return;
     if (!session) {
       router.replace('/(auth)/login' as never);
-    } else if (session.role === 'STUDENT') {
-      router.replace('/(student)/(tabs)/home' as never);
     } else {
-      router.replace('/(staff)/(tabs)/home' as never);
+      router.replace(homeRouteFor(session) as never);
     }
   }, [loading, session]);
 

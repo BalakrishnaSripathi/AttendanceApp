@@ -7,6 +7,8 @@ export type Session = {
   token: string;
   role: 'STUDENT' | 'STAFF';
   roles: string[];
+  /** The role chosen in the role switcher; always one of `roles` (see shared/auth/roles). */
+  activeRole?: string;
   studentId?: string;
   staffId?: string;
   email?: string;

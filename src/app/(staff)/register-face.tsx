@@ -6,6 +6,12 @@ import { detectFace, detectionProblem } from '@/features/face/detection/api';
 import { FaceCameraView } from '@/features/face/components/FaceCameraView';
 import type { GuideTone } from '@/features/face/components/FaceGuideOverlay';
 import { getStaffStudentFaceStatus, registerStudentFace, removeStudentFace } from '@/features/staff/api';
+import {
+  getStaffMemberFaceStatus,
+  registerStaffMemberFace,
+  removeStaffMemberFace,
+} from '@/features/staffAdmin/api';
+import { RequirePermission } from '@/shared/auth/AuthGate';
 import { AppButton } from '@/shared/components/AppButton';
 import { AsyncState } from '@/shared/components/AsyncState';
 import { GradientHeader } from '@/shared/components/GradientHeader';
@@ -20,20 +26,33 @@ import { prettyDate } from '@/shared/utils/dates';
 const REQUIRED_PHOTOS = 3;
 
 const instructions: { icon: IconName; text: string }[] = [
-  { icon: 'face', text: 'Keep only the student’s face inside the circle' },
+  { icon: 'face', text: 'Keep only one face, the person being registered, inside the circle' },
   { icon: 'holiday', text: 'Use good, even lighting — avoid a bright window behind them' },
-  { icon: 'profile', text: 'Ask the student to remove mask or sunglasses and look at the camera' },
+  { icon: 'profile', text: 'Ask them to remove mask or sunglasses and look at the camera' },
   { icon: 'camera', text: `Capture ${REQUIRED_PHOTOS} photos, with the head turned slightly each time` },
 ];
 
-/** Staff registers a student's face. Only after this can the student mark daily attendance. */
-export default function StaffRegisterFaceScreen() {
-  const goBack = useGoBack();
-  const params = useLocalSearchParams<{ studentId?: string; name?: string; mode?: string }>();
-  const studentId = params.studentId ?? '';
-  const studentName = params.name || studentId;
+/** Registers a student's face, or (type=staff, administrators only) a staff member's. */
+export default function Route() {
+  const { type } = useLocalSearchParams<{ type?: string }>();
+  return (
+    <RequirePermission permission={type === 'staff' ? 'manageStaff' : 'manageStudents'}>
+      <RegisterFace />
+    </RequirePermission>
+  );
+}
 
-  const state = useAsync<EnrollmentStatus>(() => getStaffStudentFaceStatus(studentId));
+function RegisterFace() {
+  const goBack = useGoBack();
+  const params = useLocalSearchParams<{ studentId?: string; staffId?: string; type?: string; name?: string; mode?: string }>();
+  const isStaff = params.type === 'staff';
+  const who = isStaff ? 'staff member' : 'student';
+  const personId = (isStaff ? params.staffId : params.studentId) ?? '';
+  const personName = params.name || personId;
+
+  const state = useAsync<EnrollmentStatus>(() =>
+    isStaff ? getStaffMemberFaceStatus(personId) : getStaffStudentFaceStatus(personId),
+  );
   const [consent, setConsent] = useState(false);
   // The list's "Update" button opens this screen straight into the capture step.
   const [updating, setUpdating] = useState(params.mode === 'update');
@@ -82,7 +101,7 @@ export default function StaffRegisterFaceScreen() {
     setBusy(true);
     setError(null);
     try {
-      await registerStudentFace(studentId, images);
+      await (isStaff ? registerStaffMemberFace(personId, images) : registerStudentFace(personId, images));
       setSuccess(true);
       setImages([]);
       setUpdating(false);
@@ -99,7 +118,7 @@ export default function StaffRegisterFaceScreen() {
     setError(null);
     setRemoved(false);
     try {
-      await removeStudentFace(studentId);
+      await (isStaff ? removeStaffMemberFace(personId) : removeStudentFace(personId));
       setRemoved(true);
       setUpdating(false);
       setConsent(false);
@@ -116,7 +135,7 @@ export default function StaffRegisterFaceScreen() {
 
   const remove = () => {
     const title = 'Remove face registration';
-    const message = `${studentName} will not be able to mark attendance until registered again.`;
+    const message = `${personName} will not be able to mark attendance until registered again.`;
     // react-native-web's Alert.alert ignores buttons, so the confirm callback would never run on web.
     if (Platform.OS === 'web') {
       if (globalThis.confirm?.(`${title}\n\n${message}`) ?? true) {
@@ -132,7 +151,7 @@ export default function StaffRegisterFaceScreen() {
 
   return (
     <View className="flex-1 bg-canvas">
-      <GradientHeader title="Face Registration" subtitle={`${studentName} · ${studentId}`} onBack={goBack} />
+      <GradientHeader title="Face Registration" subtitle={`${personName} · ${personId}`} onBack={goBack} />
 
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
         <AsyncState loading={state.loading} error={state.error} onRetry={state.reload}>
@@ -145,10 +164,10 @@ export default function StaffRegisterFaceScreen() {
                   </View>
                   <Text className="mt-4 text-lg font-bold text-ink">Face registered</Text>
                   <Text className="mt-1 text-center text-xs leading-5 text-muted">
-                    {studentName} can now mark In Time and Out Time from their own app.
+                    {personName} can now mark In Time and Out Time from their own app.
                   </Text>
                   <View className="mt-5 w-full">
-                    <AppButton label="Back to students" onPress={goBack} />
+                    <AppButton label="Back to list" onPress={goBack} />
                   </View>
                 </View>
               ) : null}
@@ -157,7 +176,7 @@ export default function StaffRegisterFaceScreen() {
                 <View className="flex-row items-center rounded-2xl bg-white p-4" style={cardShadow}>
                   <Icon name="check" size={24} color={colors.success} />
                   <Text className="ml-3 flex-1 text-sm font-semibold text-ink">
-                    Face registration removed for {studentName}.
+                    Face registration removed for {personName}.
                   </Text>
                 </View>
               ) : null}
@@ -176,7 +195,7 @@ export default function StaffRegisterFaceScreen() {
                     </View>
                   </View>
                   <Text className="mt-3 text-xs leading-5 text-muted">
-                    Updating replaces the student’s current face template.
+                    Updating replaces the {who}’s current face template.
                   </Text>
                   <View className="mt-3 flex-row gap-3">
                     <View className="flex-1">
@@ -195,10 +214,10 @@ export default function StaffRegisterFaceScreen() {
                   <View className="rounded-2xl bg-white p-4" style={cardShadow}>
                     <View className="flex-row items-center">
                       <Icon name="privacy" size={22} color={colors.primary} />
-                      <Text className="ml-2 text-base font-semibold text-ink">Student consent</Text>
+                      <Text className="ml-2 text-base font-semibold text-ink">{isStaff ? 'Staff consent' : 'Student consent'}</Text>
                     </View>
                     <Text className="mt-2 text-xs leading-5 text-muted">
-                      An encrypted face template is created from these photos and used only to verify the student’s
+                      An encrypted face template is created from these photos and used only to verify the {who}’s
                       attendance. Photos are not stored.
                     </Text>
                     <Pressable onPress={() => setConsent((value) => !value)} className="mt-3 flex-row items-start">
@@ -211,7 +230,7 @@ export default function StaffRegisterFaceScreen() {
                         <Text className="text-[11px] font-bold text-white">{consent ? '✓' : ''}</Text>
                       </View>
                       <Text className="ml-3 flex-1 text-xs leading-5 text-ink">
-                        The student is present and agrees to use their face for attendance.
+                        The {who} is present and agrees to use their face for attendance.
                       </Text>
                     </Pressable>
                   </View>
@@ -254,7 +273,7 @@ export default function StaffRegisterFaceScreen() {
                         <View className="rounded-2xl bg-white p-4" style={cardShadow}>
                           <Text className="text-sm font-semibold text-ink">All {REQUIRED_PHOTOS} photos captured</Text>
                           <Text className="mt-1 text-xs leading-5 text-muted">
-                            An encrypted face template will be created for {studentName}.
+                            An encrypted face template will be created for {personName}.
                           </Text>
                           <View className="mt-3 flex-row gap-3">
                             <View className="flex-1">

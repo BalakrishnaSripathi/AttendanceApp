@@ -1,3 +1,4 @@
+import { selfConfig, type SelfKind } from '@/features/self/selfKind';
 import { appendImage, request, type CapturedImage } from '@/shared/services/api';
 import type {
   AttendanceAction,
@@ -90,26 +91,34 @@ function dailyForm(coords: Coords & { mocked?: boolean }): FormData {
   return form;
 }
 
-export async function getDailyToday(): Promise<DailyToday> {
-  return request<DailyToday>('/api/face-attendance/student/daily/today');
+export async function getDailyToday(kind: SelfKind = 'student'): Promise<DailyToday> {
+  return request<DailyToday>(`${selfConfig[kind].daily}/today`);
 }
 
-export async function dailyCheckIn(image: CapturedImage, coords: Coords & { mocked?: boolean }): Promise<DailyAction> {
+export async function dailyCheckIn(
+  image: CapturedImage,
+  coords: Coords & { mocked?: boolean },
+  kind: SelfKind = 'student',
+): Promise<DailyAction> {
   const form = dailyForm(coords);
   await appendImage(form, 'image', image);
-  return request<DailyAction>('/api/face-attendance/student/daily/check-in', { method: 'POST', form });
+  return request<DailyAction>(`${selfConfig[kind].daily}/check-in`, { method: 'POST', form });
 }
 
-export async function dailyCheckOut(image: CapturedImage, coords: Coords & { mocked?: boolean }): Promise<DailyAction> {
+export async function dailyCheckOut(
+  image: CapturedImage,
+  coords: Coords & { mocked?: boolean },
+  kind: SelfKind = 'student',
+): Promise<DailyAction> {
   const form = dailyForm(coords);
   await appendImage(form, 'image', image);
-  return request<DailyAction>('/api/face-attendance/student/daily/check-out', { method: 'POST', form });
+  return request<DailyAction>(`${selfConfig[kind].daily}/check-out`, { method: 'POST', form });
 }
 
-export async function getDailyHistory(from: string, to: string): Promise<DailyRecord[]> {
-  return request<DailyRecord[]>(`/api/face-attendance/student/daily/history?from=${from}&to=${to}`);
+export async function getDailyHistory(from: string, to: string, kind: SelfKind = 'student'): Promise<DailyRecord[]> {
+  return request<DailyRecord[]>(`${selfConfig[kind].daily}/history?from=${from}&to=${to}`);
 }
 
-export async function getDailySummary(from: string, to: string): Promise<DailySummary> {
-  return request<DailySummary>(`/api/face-attendance/student/daily/summary?from=${from}&to=${to}`);
+export async function getDailySummary(from: string, to: string, kind: SelfKind = 'student'): Promise<DailySummary> {
+  return request<DailySummary>(`${selfConfig[kind].daily}/summary?from=${from}&to=${to}`);
 }

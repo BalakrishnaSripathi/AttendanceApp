@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
+import { rolesOf, type AppRole } from '@/shared/auth/roles';
 import { onUnauthorized, request, setAuthToken } from '@/shared/services/api';
 import { clearSession, readSession, saveSession, type Session } from '@/shared/services/storage';
 import type { LoginResponse } from '@/shared/types';
@@ -18,6 +19,8 @@ type AuthContextValue = {
   signIn: (role: AuthRole, username: string, password: string) => Promise<LoginResult>;
   verifyOtp: (role: AuthRole, identifier: string, otp: string) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Switches between the roles received at login; any other value is ignored. */
+  setActiveRole: (role: AppRole) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -141,9 +144,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const setActiveRole = useCallback(
+    async (role: AppRole) => {
+      if (!session || !rolesOf(session).includes(role)) return;
+      const next = { ...session, activeRole: role };
+      await saveSession(next);
+      setSession(next);
+    },
+    [session],
+  );
+
   const value = useMemo(
-    () => ({ session, loading, signIn, verifyOtp, signOut }),
-    [session, loading, signIn, verifyOtp, signOut],
+    () => ({ session, loading, signIn, verifyOtp, signOut, setActiveRole }),
+    [session, loading, signIn, verifyOtp, signOut, setActiveRole],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

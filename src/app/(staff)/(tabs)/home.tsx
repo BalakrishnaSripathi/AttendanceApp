@@ -4,12 +4,15 @@ import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getDailyAttendance, getStaffLeaves, getStaffProfile } from '@/features/staff/api';
+import { RequirePermission } from '@/shared/auth/AuthGate';
 import { useAuth } from '@/shared/auth/AuthProvider';
+import { rolesOf } from '@/shared/auth/roles';
 import { AsyncState } from '@/shared/components/AsyncState';
 import { FeatureCard } from '@/shared/components/FeatureCard';
 import { Icon } from '@/shared/components/Icon';
 import { ProfileDrawer, confirmLogout } from '@/shared/components/ProfileDrawer';
 import { ProfileHeader } from '@/shared/components/ProfileHeader';
+import { RoleSwitcher } from '@/shared/components/RoleSwitcher';
 import { useAsync } from '@/shared/hooks/useAsync';
 import { cardShadow, colors } from '@/shared/theme';
 import type { LeaveView, StaffDailyAttendance, StaffProfile } from '@/shared/types';
@@ -21,8 +24,16 @@ type StaffDashboardData = {
   pendingLeaves: LeaveView[];
 };
 
-export default function StaffHome() {
-  const { signOut } = useAuth();
+export default function Route() {
+  return (
+    <RequirePermission permission="selfAttendance">
+      <StaffHome />
+    </RequirePermission>
+  );
+}
+
+function StaffHome() {
+  const { session, signOut } = useAuth();
   const insets = useSafeAreaInsets();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const state = useAsync<StaffDashboardData>(async () => {
@@ -64,6 +75,7 @@ export default function StaffHome() {
         imageUri={profile?.profileImage}
         onMenu={() => setDrawerOpen(true)}
         onLogout={() => confirmLogout(signOut)}
+        rightAction={rolesOf(session).length > 1 ? <RoleSwitcher /> : undefined}
       />
 
       {/* Summary sits below the header in normal flow (no negative margin / overlap). */}

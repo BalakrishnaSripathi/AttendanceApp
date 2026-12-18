@@ -11,6 +11,13 @@ import {
   type DeviceView,
   type EnrollmentCode,
 } from '@/features/biometric/api';
+import {
+  getStaffMemberDevices,
+  issueStaffMemberCode,
+  removeStaffMemberDevice,
+  removeStaffMemberFingerprint,
+} from '@/features/staffAdmin/api';
+import { RequirePermission } from '@/shared/auth/AuthGate';
 import { AppButton } from '@/shared/components/AppButton';
 import { AsyncState } from '@/shared/components/AsyncState';
 import { GradientHeader } from '@/shared/components/GradientHeader';
@@ -21,16 +28,29 @@ import { cardShadow, colors } from '@/shared/theme';
 import { prettyDate } from '@/shared/utils/dates';
 
 /**
- * Staff manage a student's fingerprint (device) registration. Entirely independent of face registration:
- * nothing here touches the face template.
+ * Manages fingerprint (device) registration for a student, or (type=staff, administrators only) a staff member.
+ * Entirely independent of face registration: nothing here touches the face template.
  */
-export default function StaffRegisterFingerprintScreen() {
-  const goBack = useGoBack();
-  const params = useLocalSearchParams<{ studentId?: string; name?: string }>();
-  const studentId = params.studentId ?? '';
-  const studentName = params.name || studentId;
+export default function Route() {
+  const { type } = useLocalSearchParams<{ type?: string }>();
+  return (
+    <RequirePermission permission={type === 'staff' ? 'manageStaff' : 'manageStudents'}>
+      <RegisterFingerprint />
+    </RequirePermission>
+  );
+}
 
-  const state = useAsync<DeviceView[]>(() => getStudentDevices(studentId));
+function RegisterFingerprint() {
+  const goBack = useGoBack();
+  const params = useLocalSearchParams<{ studentId?: string; staffId?: string; type?: string; name?: string }>();
+  const isStaff = params.type === 'staff';
+  const who = isStaff ? 'staff member' : 'student';
+  const personId = (isStaff ? params.staffId : params.studentId) ?? '';
+  const personName = params.name || personId;
+  const issueCode = (replace: boolean) =>
+    isStaff ? issueStaffMemberCode(personId, replace) : issueEnrollmentCode(personId, replace);
+
+  const state = useAsync<DeviceView[]>(() => (isStaff ? getStaffMemberDevices(personId) : getStudentDevices(personId)));
   const [code, setCode] = useState<EnrollmentCode | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -78,7 +98,7 @@ export default function StaffRegisterFingerprintScreen() {
 
   return (
     <View className="flex-1 bg-canvas">
-      <GradientHeader title="Fingerprint Registration" subtitle={`${studentName} · ${studentId}`} onBack={goBack} />
+      <GradientHeader title="Fingerprint Registration" subtitle={`${personName} · ${personId}`} onBack={goBack} />
 
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
         <AsyncState loading={state.loading && !state.data} error={state.error} onRetry={state.reload}>
@@ -137,9 +157,9 @@ export default function StaffRegisterFingerprintScreen() {
                 ) : null}
                 <Text className="mt-2 text-center text-xs leading-5 text-muted">
                   {code.replaceExisting
-                    ? 'Registering with this code replaces the student’s current device(s). '
+                    ? 'Registering with this code replaces the current device(s). '
                     : ''}
-                  The student enters it in their app under Profile → Fingerprint Attendance. It works once and expires at{' '}
+                  The {who} enters it in their app under {isStaff ? 'My Attendance' : 'Profile → Fingerprint Attendance'}. It works once and expires at{' '}
                   {new Date(code.expiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.
                 </Text>
               </View>
@@ -152,20 +172,20 @@ export default function StaffRegisterFingerprintScreen() {
                   <AppButton
                     label="Register fingerprint (generate code)"
                     loading={busy}
-                    onPress={() => void run(() => issueEnrollmentCode(studentId, false), 'Enrollment code generated')}
+                    onPress={() => void run(() => issueCode(false), 'Enrollment code generated')}
                   />
                 ) : (
                   <>
                     <AppButton
                       label="Update (replace device)"
                       loading={busy}
-                      onPress={() => void run(() => issueEnrollmentCode(studentId, true), 'Update code generated')}
+                      onPress={() => void run(() => issueCode(true), 'Update code generated')}
                     />
                     <AppButton
                       label="Add another device"
                       variant="secondary"
                       loading={busy}
-                      onPress={() => void run(() => issueEnrollmentCode(studentId, false), 'Enrollment code generated')}
+                      onPress={() => void run(() => issueCode(false), 'Enrollment code generated')}
                     />
                     <AppButton
                       label="Remove fingerprint registration"
@@ -174,8 +194,9 @@ export default function StaffRegisterFingerprintScreen() {
                       onPress={() =>
                         confirm(
                           'Remove fingerprint registration',
-                          `${studentName} will not be able to use fingerprint attendance until registered again. Face registration is not affected.`,
-                          () => void run(() => removeStudentFingerprint(studentId)),
+                          `${personName} will not be able to use fingerprint attendance until registered again. Face registration is not affected.`,
+                          () => void run(() =>
+                            isStaff ? removeStaffMemberFingerprint(personId) : removeStudentFingerprint(personId)),
                         )
                       }
                     />
@@ -206,7 +227,10 @@ export default function StaffRegisterFingerprintScreen() {
                       confirm(
                         'Remove device',
                         `${device.label || device.platform} will no longer work for fingerprint attendance.`,
-                        () => void run(() => removeStudentDevice(studentId, device.id)),
+                        () => void run(() =>
+                          isStaff
+                            ? removeStaffMemberDevice(personId, device.id)
+                            : removeStudentDevice(personId, device.id)),
                       )
                     }
                   />

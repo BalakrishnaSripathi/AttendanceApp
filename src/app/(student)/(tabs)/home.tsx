@@ -1,15 +1,13 @@
-import { router, useFocusEffect } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { Alert, RefreshControl, ScrollView, View } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AttendanceSummary } from '@/features/attendance/components/AttendanceSummary';
-import { AttendanceTimeCard } from '@/features/attendance/components/AttendanceTimeCard';
+import { SelfAttendancePanel } from '@/features/attendance/components/SelfAttendancePanel';
 import { getDailyToday, getStudentProfile } from '@/features/attendance/api';
 import { getMyDevices } from '@/features/biometric/api';
 import { useAuth } from '@/shared/auth/AuthProvider';
 import { AsyncState } from '@/shared/components/AsyncState';
-import { FeatureCard } from '@/shared/components/FeatureCard';
 import { ProfileDrawer, confirmLogout } from '@/shared/components/ProfileDrawer';
 import { ProfileHeader } from '@/shared/components/ProfileHeader';
 import { useAsync } from '@/shared/hooks/useAsync';
@@ -53,37 +51,6 @@ export default function StudentDashboard() {
   const profile = data?.profile;
   const fullName = profile ? `${profile.firstName ?? ''} ${profile.lastName ?? ''}`.trim() || 'Student' : '…';
 
-  const today = data?.today;
-  // Either biometric is enough; face and fingerprint registrations are independent.
-  const hasBiometric = !!today && (today.faceRegistered || !!data?.fingerprintRegistered);
-  const canCheckIn = hasBiometric && !today.checkedIn;
-  const canCheckOut = hasBiometric && !!today && today.checkedIn && !today.checkedOut;
-
-  // Daily attendance: one In Time and one Out Time per day, not tied to any course or batch.
-  const openFaceScan = (mode: 'in' | 'out') => {
-    if (!today) return;
-    if (!hasBiometric) {
-      Alert.alert(
-        'Not registered',
-        'Neither your face nor your fingerprint has been registered yet. Please meet your staff to complete registration, then mark attendance.',
-      );
-      return;
-    }
-    if (mode === 'in' && today.checkedIn) {
-      Alert.alert('In Time', 'Your In Time is already marked for today.');
-      return;
-    }
-    if (mode === 'out' && !today.checkedIn) {
-      Alert.alert('Out Time', 'Mark your In Time first.');
-      return;
-    }
-    if (mode === 'out' && today.checkedOut) {
-      Alert.alert('Out Time', 'Your Out Time is already marked for today.');
-      return;
-    }
-    router.push(`/(student)/check-in?mode=${mode}` as never);
-  };
-
   return (
     <View className="flex-1 bg-canvas">
       <ProfileHeader
@@ -103,41 +70,11 @@ export default function StudentDashboard() {
         refreshControl={<RefreshControl refreshing={false} onRefresh={reload} tintColor={colors.primary} />}>
         <AsyncState loading={state.loading && !data} error={state.error} onRetry={reload}>
           {data ? (
-            <View>
-              <AttendanceSummary inTime={data.today.inTime} outTime={data.today.outTime} />
-
-              <View className="mt-4 gap-3">
-                <View className="flex-row gap-3">
-                  <AttendanceTimeCard
-                    kind="in"
-                    time={data.today.inTime}
-                    available={canCheckIn}
-                    onPress={() => openFaceScan('in')}
-                  />
-                  <AttendanceTimeCard
-                    kind="out"
-                    time={data.today.outTime}
-                    available={canCheckOut}
-                    onPress={() => openFaceScan('out')}
-                  />
-                </View>
-                <View className="flex-row gap-3">
-                  <FeatureCard
-                    icon="attendance"
-                    label="Attendance"
-                    caption={`${data.today.presentDaysThisMonth}/${data.today.workingDaysThisMonth} days · ${data.today.attendancePercent}%`}
-                    onPress={() => router.push('/(student)/(tabs)/history' as never)}
-                  />
-                  <FeatureCard
-                    icon="leaves"
-                    label="Leaves"
-                    caption={`${data.today.leavesPending} pending · ${data.today.leavesApproved} approved`}
-                    accent={colors.teal}
-                    onPress={() => router.push('/(student)/(tabs)/leaves' as never)}
-                  />
-                </View>
-              </View>
-            </View>
+            <SelfAttendancePanel
+              kind="student"
+              today={data.today}
+              fingerprintRegistered={data.fingerprintRegistered}
+            />
           ) : null}
         </AsyncState>
       </ScrollView>

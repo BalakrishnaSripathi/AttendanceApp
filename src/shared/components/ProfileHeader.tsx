@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
 import { Avatar } from '@/shared/components/Avatar';
@@ -11,16 +12,18 @@ type ProfileHeaderProps = {
   imageUri?: string | null;
   onMenu: () => void;
   onLogout: () => void;
+  /** Replaces the logout button (the role switcher for users with several roles; logout stays in the menu). */
+  rightAction?: ReactNode;
 };
 
 /** Home dashboard header: menu, avatar, greeting, name, ID, course/office and logout. */
-export function ProfileHeader({ name, idLabel, info, imageUri, onMenu, onLogout }: ProfileHeaderProps) {
+export function ProfileHeader({ name, idLabel, info, imageUri, onMenu, onLogout, rightAction }: ProfileHeaderProps) {
   return (
     <GradientHeader>
       <View className="flex-row items-center justify-between">
         <HeaderButton icon="menu" onPress={onMenu} label="Open menu" />
         <Text className="text-sm font-semibold tracking-wide text-white/90">MCP Attendance</Text>
-        <HeaderButton icon="power" onPress={onLogout} label="Log out" />
+        {rightAction ?? <HeaderButton icon="power" onPress={onLogout} label="Log out" />}
       </View>
       <View className="mt-5 flex-row items-center">
         <Avatar uri={imageUri} name={name} size={64} ring />

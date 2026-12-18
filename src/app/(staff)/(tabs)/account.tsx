@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { ScrollView, Text, View } from 'react-native';
 
 import { getStaffProfile } from '@/features/staff/api';
@@ -10,15 +9,17 @@ import { GradientHeader } from '@/shared/components/GradientHeader';
 import { confirmLogout } from '@/shared/components/ProfileDrawer';
 import { useAsync } from '@/shared/hooks/useAsync';
 import type { StaffProfile } from '@/shared/types';
+import { useGoHome } from '@/shared/navigation/useGoHome';
 
 export default function StaffProfileScreen() {
+  const goBackHome = useGoHome();
   const { signOut } = useAuth();
   const state = useAsync<StaffProfile>(getStaffProfile);
   const profile = state.data;
 
   return (
     <View className="flex-1 bg-canvas">
-      <GradientHeader title="Profile" subtitle={profile?.email} onBack={() => router.navigate('/(staff)/(tabs)/home' as never)} />
+      <GradientHeader title="Profile" subtitle={profile?.email} onBack={goBackHome} />
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
       <AsyncState loading={state.loading} error={state.error} onRetry={state.reload}>
         {profile ? (

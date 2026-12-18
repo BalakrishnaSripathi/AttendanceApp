@@ -4,6 +4,7 @@ import { ActivityIndicator, Text, View } from 'react-native';
 
 import { fingerprintAttendance, fingerprintReadiness, NotRegisteredError, type FingerprintReadiness } from '@/features/biometric/flows';
 import { BiometricError } from '@/features/biometric/deviceKey.types';
+import { selfConfig, type SelfKind } from '@/features/self/selfKind';
 import { AppButton } from '@/shared/components/AppButton';
 import { Icon } from '@/shared/components/Icon';
 import { cardShadow, colors } from '@/shared/theme';
@@ -13,7 +14,9 @@ import { failureFromError, locationRejection } from '@/features/location/geofenc
 import { LocationError } from '@/shared/utils/locationError';
 
 type Props = {
+  /** Key owner id on this device (see biometricOwner). */
   studentId: string;
+  kind?: SelfKind;
   purpose: 'CHECK_IN' | 'CHECK_OUT';
   /** Shown above the button, e.g. the "use fingerprint" message after face attempts fail. */
   notice?: string | null;
@@ -26,9 +29,17 @@ const MAX_ATTEMPTS = 3;
 
 /**
  * Fingerprint attendance. The phone's biometric prompt only unlocks a key that signs a server challenge;
- * attendance is recorded by the backend after it verifies that signature for this student.
+ * attendance is recorded by the backend after it verifies that signature for this user.
  */
-export function FingerprintAttendancePanel({ studentId, purpose, notice, onSuccess, getCoords }: Props) {
+export function FingerprintAttendancePanel({
+  studentId,
+  kind = 'student',
+  purpose,
+  notice,
+  onSuccess,
+  getCoords,
+}: Props) {
+  const { approver, routes } = selfConfig[kind];
   const [readiness, setReadiness] = useState<FingerprintReadiness | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [failures, setFailures] = useState(0);
@@ -37,13 +48,13 @@ export function FingerprintAttendancePanel({ studentId, purpose, notice, onSucce
 
   useEffect(() => {
     let active = true;
-    fingerprintReadiness(studentId)
+    fingerprintReadiness(studentId, kind)
       .then((result) => active && setReadiness(result))
       .catch((error) => active && setLoadError(error instanceof Error ? error.message : 'Unable to check fingerprint status'));
     return () => {
       active = false;
     };
-  }, [studentId]);
+  }, [studentId, kind]);
 
   const inFlight = useRef(false);
 
@@ -54,7 +65,7 @@ export function FingerprintAttendancePanel({ studentId, purpose, notice, onSucce
     setMessage(null);
     try {
       const fix = await getCoords();
-      const action = await fingerprintAttendance(studentId, purpose, fix);
+      const action = await fingerprintAttendance(studentId, purpose, fix, kind);
       onSuccess(action);
     } catch (error) {
       if (error instanceof LocationError) {
@@ -128,16 +139,16 @@ export function FingerprintAttendancePanel({ studentId, purpose, notice, onSucce
       ) : readiness.state === 'not-registered' ? (
         <View>
           <Info
-            text="This device is not registered for fingerprint attendance. Ask your staff for an enrollment code, then register this device."
+            text={`This device is not registered for fingerprint attendance. Ask ${approver} for an enrollment code, then register this device.`}
             tone="warn"
           />
           <View className="mt-4">
-            <AppButton label="Register this device" onPress={() => router.push('/(student)/register-device' as never)} />
+            <AppButton label="Register this device" onPress={() => router.push(routes.registerDevice as never)} />
           </View>
         </View>
       ) : exhausted ? (
         <Info
-          text="Fingerprint attempts used up. Please contact your staff to mark your attendance."
+          text={`Fingerprint attempts used up. Please contact ${approver} to mark your attendance.`}
           tone="error"
         />
       ) : (

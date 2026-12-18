@@ -1,3 +1,4 @@
+import { selfConfig, type SelfKind } from '@/features/self/selfKind';
 import { request } from '@/shared/services/api';
 import type { DailyAction } from '@/shared/types';
 
@@ -26,17 +27,18 @@ export type FingerprintStatus = {
 };
 export type EnrollmentCode = { code: string; expiresAt: string; replaceExisting: boolean; message: string };
 
-const student = '/api/face-attendance/student/device';
+const student = (kind: SelfKind) => `${selfConfig[kind].api}/device`;
 const staff = '/api/face-attendance/staff/device';
 
-// ---- student
+// ---- own device (student, or a staff member recording their own attendance)
 
-export const getMyDevices = () => request<MyDevices>(student);
+export const getMyDevices = (kind: SelfKind = 'student') => request<MyDevices>(student(kind));
 
-export const registerStart = (code: string) =>
-  request<Challenge>(`${student}/register/start`, { method: 'POST', body: { code } });
+export const registerStart = (code: string, kind: SelfKind = 'student') =>
+  request<Challenge>(`${student(kind)}/register/start`, { method: 'POST', body: { code } });
 
-export const registerFinish = (body: {
+export const registerFinish = (
+  body: {
   challengeId: number;
   label: string;
   platform: string;
@@ -44,8 +46,10 @@ export const registerFinish = (body: {
   publicKey: string;
   webauthnCredentialId?: string;
   proof: SignedProof;
-}) =>
-  request<{ message: string; device: DeviceView }>(`${student}/register/finish`, {
+  },
+  kind: SelfKind = 'student',
+) =>
+  request<{ message: string; device: DeviceView }>(`${student(kind)}/register/finish`, {
     method: 'POST',
     body: {
       challengeId: body.challengeId,
@@ -70,14 +74,19 @@ const gpsBody = (fix: GpsFix) => ({
   mockLocation: fix.mocked,
 });
 
-export const requestAttendanceChallenge = (purpose: 'CHECK_IN' | 'CHECK_OUT', credentialId: number, fix: GpsFix) =>
-  request<Challenge>(`${student}/attendance/challenge`, {
+export const requestAttendanceChallenge = (
+  purpose: 'CHECK_IN' | 'CHECK_OUT',
+  credentialId: number,
+  fix: GpsFix,
+  kind: SelfKind = 'student',
+) =>
+  request<Challenge>(`${student(kind)}/attendance/challenge`, {
     method: 'POST',
     body: { purpose, credentialId, ...gpsBody(fix) },
   });
 
-export const verifyAttendance = (challengeId: number, proof: SignedProof, fix: GpsFix) =>
-  request<DailyAction>(`${student}/attendance/verify`, {
+export const verifyAttendance = (challengeId: number, proof: SignedProof, fix: GpsFix, kind: SelfKind = 'student') =>
+  request<DailyAction>(`${student(kind)}/attendance/verify`, {
     method: 'POST',
     body: {
       challengeId,
