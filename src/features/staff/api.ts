@@ -1,6 +1,8 @@
 import { getFingerprintStatuses, type FingerprintStatus } from '@/features/biometric/api';
 import { appendImage, request, type CapturedImage } from '@/shared/services/api';
 import type {
+  DailyRecord,
+  DailySummary,
   AttendanceAction,
   EnrollmentStatus,
   LeaveView,
@@ -96,6 +98,11 @@ export async function getDailyAttendance(date: string, search?: string): Promise
   const query = search?.trim() ? `&search=${encodeURIComponent(search.trim())}` : '';
   return request<StaffDailyAttendance>(`/api/face-attendance/staff/daily/attendance?date=${date}${query}`);
 }
+
+export const getStudentAttendanceHistory = (studentId: string, from: string, to: string) =>
+  request<{ studentId: string; name: string; summary: DailySummary; records: DailyRecord[] }>(
+    `/api/face-attendance/staff/daily/students/${encodeURIComponent(studentId)}/history?from=${from}&to=${to}`,
+  );
 
 type FaceRow = Omit<StaffStudent, 'fingerprintStatus' | 'fingerprintDevices' | 'fingerprintRegisteredAt'>;
 

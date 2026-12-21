@@ -12,6 +12,7 @@ import { Icon, type IconName } from '@/shared/components/Icon';
 import { useAsync } from '@/shared/hooks/useAsync';
 import { useGoBack } from '@/shared/navigation/useGoBack';
 import { cardShadow, colors } from '@/shared/theme';
+import { attendanceStatusLine, earlyDepartureText } from '@/shared/utils/attendanceStatus';
 import { prettyTime, todayIso, workingHours } from '@/shared/utils/dates';
 
 type Filter = 'ALL' | 'PRESENT' | 'ABSENT';
@@ -131,7 +132,8 @@ function StaffAttendance() {
 
 function MemberCard({ row }: { row: StaffMemberRow }) {
   const present = !!row.inTime;
-  const statusColor = !present ? colors.error : row.status === 'LATE' ? colors.warning : colors.success;
+  const statusLine = attendanceStatusLine(present, row.status, row.timing);
+  const early = earlyDepartureText(row.timing);
   const query = `staffId=${encodeURIComponent(row.staffId)}&name=${encodeURIComponent(row.name)}`;
   const open = (path: string) => () => router.push(path as never);
 
@@ -147,8 +149,10 @@ function MemberCard({ row }: { row: StaffMemberRow }) {
             {row.staffId} · {row.roles.join(', ')}
           </Text>
         </View>
-        <Text className="text-[10px] font-semibold uppercase tracking-wide" style={{ color: statusColor }}>
-          {present ? row.status : 'Absent'}
+        <Text
+          className="ml-2 max-w-[45%] text-right text-[10px] font-semibold uppercase tracking-wide"
+          style={{ color: statusLine.color }}>
+          {statusLine.label}
         </Text>
       </View>
       <View className="mt-3 flex-row border-t border-line pt-3">
@@ -156,6 +160,7 @@ function MemberCard({ row }: { row: StaffMemberRow }) {
         <TimeCell label="Out Time" value={prettyTime(row.outTime)} color={colors.error} />
         <TimeCell label="Hours" value={workingHours(row.inTime, row.outTime)} color={colors.primary} />
       </View>
+      {early ? <Text className="mt-2 text-center text-[11px] font-semibold" style={{ color: colors.warning }}>{early}</Text> : null}
       <View className="mt-3 flex-row gap-2">
         <Action icon="history" label="History" onPress={open(`/(staff)/staff-member?${query}`)} />
         <Action

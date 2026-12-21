@@ -1,7 +1,7 @@
 /** Administrator-only endpoints for staff attendance, leave and biometric registration. */
 import type { DeviceView, EnrollmentCode } from '@/features/biometric/api';
 import { appendImage, request, type CapturedImage } from '@/shared/services/api';
-import type { DailyRecord, DailySummary, EnrollmentStatus, LeaveView } from '@/shared/types';
+import type { AttendanceTiming, DailyRecord, DailySummary, EnrollmentStatus, LeaveView } from '@/shared/types';
 
 const base = '/api/face-attendance/staff/admin';
 const member = (staffId: string) => `${base}/members/${encodeURIComponent(staffId)}`;
@@ -16,6 +16,7 @@ export type StaffMemberRow = {
   status: string;
   inTime: string | null;
   outTime: string | null;
+  timing?: AttendanceTiming | null;
 };
 
 export type StaffMemberDay = {

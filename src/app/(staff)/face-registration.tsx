@@ -316,20 +316,17 @@ export default function StaffFaceRegistrationList() {
                         icon="face"
                         label="Face"
                         color={FACE_COLOR}
+                        status={faceStatus}
                         onPress={() => openFace(student, student.faceRegistered ? 'update' : undefined)}
                       />
                       <RowAction
                         icon="fingerprint"
                         label="Fingerprint"
                         color={FINGERPRINT_COLOR}
+                        status={student.fingerprintStatus}
                         disabled={student.fingerprintStatus === 'ERROR'}
                         onPress={() => openFingerprint(student)}
                       />
-                    </View>
-
-                    <View className="mt-2 flex-row flex-wrap" style={{ columnGap: 12, rowGap: 2 }}>
-                      <StatusChip label="Face" status={faceStatus} />
-                      <StatusChip label="Fingerprint" status={student.fingerprintStatus} />
                     </View>
 
                     {expanded ? (
@@ -507,12 +504,14 @@ function RowAction({
   icon,
   label,
   color,
+  status,
   disabled,
   onPress,
 }: {
   icon: 'face' | 'fingerprint';
   label: string;
   color: string;
+  status: 'REGISTERED' | 'PENDING' | 'ERROR';
   disabled?: boolean;
   onPress: () => void;
 }) {
@@ -521,28 +520,21 @@ function RowAction({
       onPress={disabled ? undefined : onPress}
       disabled={disabled}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={status === 'REGISTERED' ? `${label}, registered` : status === 'PENDING' ? `${label}, not registered` : label}
       className="min-w-0 flex-1 flex-row items-center justify-center rounded-xl"
       style={{ minHeight: 38, paddingHorizontal: 8, gap: 5, opacity: disabled ? 0.5 : 1, backgroundColor: `${color}1A` }}>
       <Icon name={icon} size={16} color={color} />
       <Text className="text-xs font-bold" style={{ color }} numberOfLines={1}>
         {label}
       </Text>
+      {status === 'REGISTERED' ? (
+        <View style={{ position: 'absolute', right: 8 }}>
+          <Icon name="check" size={16} color={colors.success} />
+        </View>
+      ) : status === 'PENDING' ? (
+        <Text style={{ position: 'absolute', right: 8, fontSize: 10 }}>⏳</Text>
+      ) : null}
     </Pressable>
-  );
-}
-
-/** Status line under the row: e.g. "Face Registered" (green) or "Fingerprint Not Registered" (orange). */
-function StatusChip({ label, status }: { label: string; status: 'REGISTERED' | 'PENDING' | 'ERROR' }) {
-  const style = statusStyle[status];
-  const text = status === 'ERROR' ? `${label} status unavailable` : `${label} ${style.label}`;
-  return (
-    <View className="flex-row items-center">
-      <Icon name={style.icon} size={13} color={style.color} />
-      <Text className="ml-1 text-[11px] font-semibold" style={{ color: style.color }} numberOfLines={1}>
-        {text}
-      </Text>
-    </View>
   );
 }
 

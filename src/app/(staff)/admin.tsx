@@ -135,7 +135,12 @@ function AdminHome() {
                     caption="Where attendance can be marked"
                     onPress={open('/(staff)/attendance-locations')}
                   />
-                  <View className="flex-1" />
+                  <FeatureCard
+                    icon="attendance"
+                    label="Attendance Settings"
+                    caption="In / Out Time and late grace"
+                    onPress={open('/(staff)/attendance-settings')}
+                  />
                 </View>
               </View>
             </View>

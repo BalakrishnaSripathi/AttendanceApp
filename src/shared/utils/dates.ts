@@ -96,3 +96,13 @@ export function daysBetween(from: string, to: string): string[] {
   }
   return days;
 }
+
+/** Whole minutes as words: "10 minutes", "1 hour", "1 hour 20 minutes". */
+export function durationWords(totalMinutes: number): string {
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  const parts: string[] = [];
+  if (hours > 0) parts.push(`${hours} hour${hours === 1 ? '' : 's'}`);
+  if (minutes > 0 || hours === 0) parts.push(`${minutes} minute${minutes === 1 ? '' : 's'}`);
+  return parts.join(' ');
+}

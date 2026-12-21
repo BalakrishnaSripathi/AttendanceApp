@@ -211,6 +211,7 @@ export type DailyRecord = {
   method: string;
   /** Method used for Out Time (null on older records: same as `method`). */
   outMethod?: string | null;
+  timing?: AttendanceTiming | null;
 };
 
 export type DailyToday = {
@@ -257,6 +258,17 @@ export type StaffStudent = {
   fingerprintRegisteredAt: string | null;
 };
 
+/** Server-computed timing facts for one attendance record (durations are whole minutes). */
+export type AttendanceTiming = {
+  expectedInTime: string;
+  expectedOutTime: string;
+  late: boolean;
+  lateDurationMinutes: number | null;
+  earlyDeparture: boolean;
+  earlyDepartureMinutes: number | null;
+  totalWorkingMinutes: number | null;
+};
+
 export type StaffDailyRow = {
   studentId: string;
   name: string;
@@ -265,6 +277,7 @@ export type StaffDailyRow = {
   status: string;
   inTime: string | null;
   outTime: string | null;
+  timing?: AttendanceTiming | null;
 };
 
 export type StaffDailyAttendance = {

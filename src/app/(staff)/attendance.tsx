@@ -1,4 +1,4 @@
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 
@@ -12,6 +12,7 @@ import { useAsync } from '@/shared/hooks/useAsync';
 import { useGoBack } from '@/shared/navigation/useGoBack';
 import { cardShadow, colors } from '@/shared/theme';
 import type { StaffDailyAttendance, StaffDailyRow } from '@/shared/types';
+import { attendanceStatusLine, earlyDepartureText } from '@/shared/utils/attendanceStatus';
 import { prettyTime, todayIso, workingHours } from '@/shared/utils/dates';
 
 type Filter = 'ALL' | 'PRESENT' | 'ABSENT';
@@ -56,7 +57,7 @@ export default function StaffDailyAttendanceScreen() {
 
   return (
     <View className="flex-1 bg-canvas">
-      <GradientHeader title="Daily Attendance" subtitle="Students’ In Time and Out Time" onBack={goBack} />
+      <GradientHeader title="Student Attendance" subtitle="Students' In Time and Out Time" onBack={goBack} />
 
       <ScrollView
         contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
@@ -69,7 +70,7 @@ export default function StaffDailyAttendanceScreen() {
 
         {data ? (
           <View className="mt-4 flex-row gap-3">
-            <Stat label="Students" value={data.totalStudents} color={colors.primary} />
+            <Stat label="Total Students" value={data.totalStudents} color={colors.primary} />
             <Stat label="Present" value={data.present} color={colors.success} />
             <Stat label="Out" value={data.checkedOut} color={colors.teal} />
             <Stat label="Absent" value={data.absent} color={colors.error} />
@@ -77,7 +78,7 @@ export default function StaffDailyAttendanceScreen() {
         ) : null}
 
         <View className="mt-4 flex-row items-center rounded-xl border border-line bg-white px-3" style={cardShadow}>
-          <Icon name="profile" size={18} color={colors.textMuted} />
+          <Icon name="search" size={18} color={colors.textMuted} />
           <TextInput
             value={search}
             onChangeText={setSearch}
@@ -132,9 +133,19 @@ export default function StaffDailyAttendanceScreen() {
 
 function StudentRow({ row }: { row: StaffDailyRow }) {
   const present = !!row.inTime;
-  const statusColor = !present ? colors.error : row.status === 'LATE' ? colors.warning : colors.success;
+  const statusLine = attendanceStatusLine(present, row.status, row.timing);
+  const early = earlyDepartureText(row.timing);
   return (
-    <View className="rounded-2xl bg-white p-3" style={cardShadow}>
+    <Pressable
+      onPress={() =>
+        router.push(
+          `/(staff)/student-history?studentId=${encodeURIComponent(row.studentId)}&name=${encodeURIComponent(row.name)}` as never,
+        )
+      }
+      accessibilityRole="button"
+      accessibilityLabel={`${row.name}, view attendance history`}
+      className="rounded-2xl bg-white p-3"
+      style={cardShadow}>
       <View className="flex-row items-center">
         <Avatar uri={row.profileImage} name={row.name} size={40} />
         <View className="ml-3 flex-1">
@@ -146,16 +157,19 @@ function StudentRow({ row }: { row: StaffDailyRow }) {
             {row.faceRegistered ? '' : ' · face not registered'}
           </Text>
         </View>
-        <Text className="text-[10px] font-semibold uppercase tracking-wide" style={{ color: statusColor }}>
-          {present ? row.status : 'Absent'}
+        <Text
+          className="ml-2 max-w-[45%] text-right text-[10px] font-semibold uppercase tracking-wide"
+          style={{ color: statusLine.color }}>
+          {statusLine.label}
         </Text>
       </View>
       <View className="mt-3 flex-row border-t border-line pt-3">
         <TimeCell label="In Time" value={prettyTime(row.inTime)} color={colors.success} />
         <TimeCell label="Out Time" value={prettyTime(row.outTime)} color={colors.error} />
-        <TimeCell label="Hours" value={workingHours(row.inTime, row.outTime)} color={colors.primary} />
+        <TimeCell label="Total Hours" value={workingHours(row.inTime, row.outTime)} color={colors.primary} />
       </View>
-    </View>
+      {early ? <Text className="mt-2 text-center text-[11px] font-semibold" style={{ color: colors.warning }}>{early}</Text> : null}
+    </Pressable>
   );
 }
 
@@ -176,7 +190,7 @@ function Stat({ label, value, color }: { label: string; value: number; color: st
       <Text className="text-lg font-bold" style={{ color }}>
         {value}
       </Text>
-      <Text className="mt-0.5 text-[10px] uppercase tracking-wide text-muted">{label}</Text>
+      <Text className="mt-0.5 px-1 text-center text-[10px] uppercase tracking-wide text-muted">{label}</Text>
     </View>
   );
 }
