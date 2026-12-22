@@ -7,6 +7,10 @@ import { FingerprintAttendancePanel } from '@/features/biometric/components/Fing
 import { biometricOwner, type SelfKind } from '@/features/self/selfKind';
 import { detectFace, detectionProblem } from '@/features/face/detection/api';
 import {
+  ATTEMPTS_EXHAUSTED_TEXT,
+  ATTEMPTS_EXHAUSTED_TITLE,
+  FACE_ENGINE_UNAVAILABLE_TEXT,
+  FACE_ENGINE_UNAVAILABLE_TITLE,
   ATTEMPT_SECONDS,
   MAX_FACE_ATTEMPTS,
   RETRY_DELAY_SECONDS,
@@ -69,6 +73,7 @@ export function CheckInScreen({ kind }: { kind: SelfKind }) {
   const [attemptKey, setAttemptKey] = useState(0); // remounts the camera so each attempt gets a fresh timer
   const [countdown, setCountdown] = useState(RETRY_DELAY_SECONDS);
   const attempts = useRef(0);
+  const [engineDown, setEngineDown] = useState(false);
 
   // Pause between attempts, then start the next one automatically.
   useEffect(() => {
@@ -109,6 +114,13 @@ export function CheckInScreen({ kind }: { kind: SelfKind }) {
     setSteps(stepsForFailure(message));
     setTone('error');
 
+    if (next.kind === 'face-engine') {
+      // Engine down: go straight to fingerprint. Not counted, and the attempts already used stay as they are.
+      setPhase('fingerprint');
+      setEngineDown(true);
+      setHint(null);
+      return;
+    }
     if (next.kind === 'blocked') {
       setPhase('problem');
       setHint(null);
@@ -231,6 +243,21 @@ export function CheckInScreen({ kind }: { kind: SelfKind }) {
 
               {geo.state.status !== 'verified' ? null : activePhase === 'fingerprint' ? (
                 <>
+                  {faceRegistered && (engineDown || failedAttempts >= MAX_FACE_ATTEMPTS) ? (
+                    <View className="rounded-2xl bg-white p-4" style={cardShadow}>
+                      <Text className="text-sm font-bold text-ink">
+                        {engineDown ? FACE_ENGINE_UNAVAILABLE_TITLE : ATTEMPTS_EXHAUSTED_TITLE}
+                      </Text>
+                      <Text className="mt-1 text-xs leading-5 text-muted">
+                        {engineDown ? FACE_ENGINE_UNAVAILABLE_TEXT : ATTEMPTS_EXHAUSTED_TEXT}
+                      </Text>
+                      <Text className="mt-2 text-[11px] font-semibold text-muted">
+                        {engineDown
+                          ? `Switching to fingerprint did not use any face attempts. Your face attempts remaining: ${MAX_FACE_ATTEMPTS - failedAttempts}`
+                          : 'No more face attempts are available for this attendance.'}
+                      </Text>
+                    </View>
+                  ) : null}
                   {ownerId ? (
                     <FingerprintAttendancePanel
                       studentId={ownerId}
@@ -239,9 +266,7 @@ export function CheckInScreen({ kind }: { kind: SelfKind }) {
                       notice={
                         !faceRegistered
                           ? 'Your face is not registered, so you can mark attendance with your registered fingerprint.'
-                          : failedAttempts >= MAX_FACE_ATTEMPTS
-                            ? attemptMessage(MAX_FACE_ATTEMPTS)
-                            : (failure?.detail ?? null)
+                          : null
                       }
                       onSuccess={setResult}
                       getCoords={geo.freshCoords}

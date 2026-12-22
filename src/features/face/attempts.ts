@@ -17,7 +17,8 @@ export type FailureKind =
   | 'not-matched' // face found, but not the registered student
   | 'liveness' // live-person check failed
   | 'camera' // camera denied / unavailable
-  | 'service' // face service or server unavailable (5xx)
+  | 'face-engine' // face engine down (backend answers HTTP 503 FaceServiceUnavailableException): fingerprint fallback
+  | 'service' // any other server error (5xx)
   | 'network' // cannot reach the server
   | 'location' // GPS / geofence problem: not a biometric result, never counts
   | 'blocked'; // terminal, not a biometric result (already marked, not registered, rate limit …)
@@ -32,6 +33,13 @@ export type Failure = {
 
 const LOCATION_REJECTION =
   /^(LOCATION_OUTSIDE_GEOFENCE|LOCATION_NOT_AVAILABLE|LOCATION_ACCURACY_INSUFFICIENT|NO_ACTIVE_LOCATIONS|INVALID_COORDINATES|MOCK_LOCATION_DETECTED):\s*/;
+
+export const FACE_ENGINE_UNAVAILABLE_STATUS = 503;
+export const FACE_ENGINE_UNAVAILABLE_TITLE = 'Face Verification Temporarily Unavailable';
+export const FACE_ENGINE_UNAVAILABLE_TEXT =
+  'Face verification is currently unavailable. Please use fingerprint verification to mark your attendance.';
+export const ATTEMPTS_EXHAUSTED_TITLE = 'Face Verification Attempts Exhausted';
+export const ATTEMPTS_EXHAUSTED_TEXT = `You have used all ${MAX_FACE_ATTEMPTS} face verification attempts. Please use fingerprint verification to mark your attendance.`;
 
 type ErrorLike = { message?: string; status?: number };
 
@@ -49,6 +57,10 @@ export function classifyFailure(error: unknown, stage: 'detect' | 'verify' | 'ca
 
   if (status === 0) {
     return { kind: 'network', counts: false, detail: 'Cannot reach the server. Check your connection and try again.' };
+  }
+  // 503 is raised only for FaceServiceUnavailableException; it never uses up an attempt and switches to fingerprint.
+  if (status === FACE_ENGINE_UNAVAILABLE_STATUS) {
+    return { kind: 'face-engine', counts: false, detail: FACE_ENGINE_UNAVAILABLE_TEXT };
   }
   if (status !== undefined && status >= 500) {
     return {

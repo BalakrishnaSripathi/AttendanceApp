@@ -139,7 +139,7 @@ export function FingerprintAttendancePanel({
       ) : readiness.state === 'not-registered' ? (
         <View>
           <Info
-            text={`This device is not registered for fingerprint attendance. Ask ${approver} for an enrollment code, then register this device.`}
+            text={`Fingerprint Not Registered. Your fingerprint is not registered. Please contact ${approver} for assistance (you will need an enrollment code to register this device).`}
             tone="warn"
           />
           <View className="mt-4">
